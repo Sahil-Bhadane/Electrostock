@@ -547,9 +547,9 @@
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[m]));
   }
-
-  sb.auth.getSession().then(({ data }) => handleSession(data.session));
-  <script>
+sb.auth.getSession().then(({ data }) => handleSession(data.session));
+</script>
+<script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js');

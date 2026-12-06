@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElectroStock — Cloud Component & Project Inventory</title>
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <!-- keep the rest of your existing scripts and styles below -->    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --green: #22c55e;
+      --green-bg: rgba(34, 197, 94, 0.14);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.14);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 48px; }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .brand h1 { font-size: 1.25rem; color: var(--primary); }
+    .brand p { font-size: 0.8rem; color: var(--muted); }
+
+    .nav-tabs, .auth-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .tab-btn.active { background: var(--primary); color: #0f172a; border-color: var(--primary); }
+
+    .container { max-width: 1050px; margin: 24px auto; padding: 0 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.05rem; margin-bottom: 14px; color: #e2e8f0; }
+
+    .auth-card { max-width: 440px; margin: 40px auto; }
+    .auth-fields { display: flex; flex-direction: column; gap: 12px; }
+    .auth-actions { display: flex; gap: 10px; margin-top: 4px; }
+
+    .grid-form {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 0.8fr 1.2fr auto;
+      gap: 10px;
+    }
+    @media (max-width: 780px) { .grid-form { grid-template-columns: 1fr; } }
+
+    input, select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      width: 100%;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+
+    button.btn {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    button.btn:hover { background: #7dd3fc; }
+    button.btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.btn-danger {
+      background: var(--red-bg);
+      color: var(--red);
+      border: 1px solid rgba(239,68,68,0.35);
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button.btn-sm { padding: 6px 12px; font-size: 0.82rem; border-radius: 6px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: center; }
+    .toolbar input { flex: 2; min-width: 200px; }
+    .toolbar select { flex: 1; min-width: 150px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+
+    .qty-box { display: inline-flex; align-items: center; gap: 8px; }
+    .qty-btn {
+      width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); cursor: pointer; font-weight: bold;
+    }
+
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; }
+    .badge-ok { background: var(--green-bg); color: var(--green); }
+    .badge-low { background: var(--amber-bg); color: var(--amber); }
+    .badge-missing { background: var(--red-bg); color: var(--red); }
+    .badge-cat { background: var(--surface-2); color: var(--primary); font-weight: 600; }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .project-header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 10px; margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+    .project-title span { font-size: 0.82rem; color: var(--muted); }
+
+    .bom-add-row { display: grid; grid-template-columns: 2fr 0.8fr auto; gap: 10px; margin-top: 12px; }
+    @media (max-width: 640px) { .bom-add-row { grid-template-columns: 1fr; } }
+
+    .stats-bar { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+    .stat-pill { background: var(--surface); border: 1px solid var(--border); padding: 10px 16px; border-radius: 10px; font-size: 0.88rem; }
+    .stat-pill strong { color: var(--primary); font-size: 1.05rem; margin-right: 4px; }
+    .status-msg { font-size: 0.85rem; color: var(--amber); margin-top: 8px; }
+    .empty-msg { color: var(--muted); text-align: center; padding: 24px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>ElectroStock</h1>
+    <p>Cloud Component Inventory & Project BOM Checker</p>
+  </div>
+  <div class="auth-bar" id="appControls" style="display:none;">
+    <span id="userEmailLabel" style="font-size:0.84rem; color:var(--muted);"></span>
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('inventory', this)">Inventory</button>
+      <button class="tab-btn" onclick="switchTab('projects', this)">Projects & BOM</button>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="signOutUser()">Sign Out</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- AUTH CARD -->
+  <div class="card auth-card" id="authSection">
+    <h2>Sign In to Your Lab Inventory</h2>
+    <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+      Access your components and project BOMs from any browser or device.
+    </p>
+    <div class="auth-fields">
+      <input type="email" id="authEmail" placeholder="Email address" required />
+      <input type="password" id="authPassword" placeholder="Password (min 6 characters)" required />
+      <div class="auth-actions">
+        <button class="btn" style="flex:1;" onclick="signInUser()">Sign In</button>
+        <button class="btn btn-secondary" style="flex:1;" onclick="signUpUser()">Create Account</button>
+      </div>
+    </div>
+    <div class="status-msg" id="authStatus"></div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" style="display:none;">
+    <div class="stats-bar" id="statsBar"></div>
+
+    <div id="inventory" class="section active">
+      <div class="card">
+        <h2>Add / Update Component</h2>
+        <form class="grid-form" onsubmit="addComponent(event)">
+          <input type="text" id="compName" placeholder="Component name (e.g., 220 ohm Resistor)" required />
+          <select id="compCategory">
+            <option value="Resistor">Resistor</option>
+            <option value="Capacitor">Capacitor</option>
+            <option value="IC">IC / Logic</option>
+            <option value="Microcontroller">Microcontroller</option>
+            <option value="Sensor">Sensor</option>
+            <option value="Transistor/Diode">Transistor / Diode</option>
+            <option value="Module/Other">Module / Other</option>
+          </select>
+          <input type="number" id="compQty" min="0" placeholder="Qty (pcs)" required />
+          <input type="text" id="compBox" placeholder="Box / Drawer (e.g., Box A1)" />
+          <button type="submit" class="btn">+ Add Stock</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="toolbar">
+          <input type="text" id="searchInput" placeholder="Search component or box location..." oninput="renderInventory()" />
+          <select id="filterCategory" onchange="renderInventory()">
+            <option value="ALL">All Categories</option>
+            <option value="Resistor">Resistor</option>
+            <option value="Capacitor">Capacitor</option>
+            <option value="IC">IC / Logic</option>
+            <option value="Microcontroller">Microcontroller</option>
+            <option value="Sensor">Sensor</option>
+            <option value="Transistor/Diode">Transistor / Diode</option>
+            <option value="Module/Other">Module / Other</option>
+          </select>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Category</th>
+                <th>Available Stock</th>
+                <th>Storage Location</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="projects" class="section">
+      <div class="card">
+        <h2>Create New Project</h2>
+        <form style="display:flex; gap:10px; flex-wrap:wrap;" onsubmit="createProject(event)">
+          <input type="text" id="projName" style="flex:2; min-width:220px;" placeholder="Project title (e.g., Smart Lab Node)" required />
+          <input type="text" id="projNote" style="flex:2; min-width:220px;" placeholder="Short note (optional)" />
+          <button type="submit" class="btn">+ Create Project</button>
+        </form>
+      </div>
+      <div id="projectsList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://fylvpfaisidgvwdgtuzj.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ5bHZwZmFpc2lkZ3Z3ZGd0dXpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0NzQ0NDAsImV4cCI6MjExMjA1MDQ0MH0.1x3CxFrLw14JbN969Z1IFKCLzADKC4ver5dNwJhSZao';
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  let currentUser = null;
+  let components = [];
+  let projects = [];
+
+  function setAuthStatus(msg) {
+    document.getElementById('authStatus').textContent = msg;
+  }
+
+  async function signUpUser() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    setAuthStatus('Creating account...');
+    const { error } = await sb.auth.signUp({ email, password });
+    setAuthStatus(error ? error.message : 'Account created! Check your email if confirmation is enabled, then sign in.');
+  }
+
+  async function signInUser() {
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    setAuthStatus('Signing in...');
+    const { data, error } = await sb.auth.signInWithPassword({ email, password });
+    if (error) {
+      setAuthStatus(error.message);
+      return;
+    }
+    setAuthStatus('');
+    await handleSession(data.session);
+  }
+
+  async function signOutUser() {
+    await sb.auth.signOut();
+    currentUser = null;
+    components = [];
+    projects = [];
+    document.getElementById('authSection').style.display = 'block';
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('appControls').style.display = 'none';
+  }
+
+  async function handleSession(session) {
+    if (!session || !session.user) return;
+    currentUser = session.user;
+    document.getElementById('authSection').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'block';
+    document.getElementById('appControls').style.display = 'flex';
+    document.getElementById('userEmailLabel').textContent = currentUser.email;
+    await loadUserData();
+  }
+
+  async function loadUserData() {
+    const [compRes, projRes] = await Promise.all([
+      sb.from('components').select('*').order('created_at', { ascending: false }),
+      sb.from('projects').select('*').order('created_at', { ascending: false })
+    ]);
+    components = compRes.data || [];
+    projects = (projRes.data || []).map(p => ({ ...p, bom: Array.isArray(p.bom) ? p.bom : [] }));
+    renderStats();
+    renderInventory();
+    renderProjects();
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function renderStats() {
+    const totalTypes = components.length;
+    const totalPieces = components.reduce((sum, c) => sum + Number(c.qty), 0);
+    document.getElementById('statsBar').innerHTML = `
+      <div class="stat-pill"><strong>${totalTypes}</strong> Component Types</div>
+      <div class="stat-pill"><strong>${totalPieces}</strong> Total Pieces in Stock</div>
+      <div class="stat-pill"><strong>${projects.length}</strong> Projects</div>
+    `;
+  }
+
+  async function addComponent(e) {
+    e.preventDefault();
+    const name = document.getElementById('compName').value.trim();
+    const category = document.getElementById('compCategory').value;
+    const qty = parseInt(document.getElementById('compQty').value, 10);
+    const box = document.getElementById('compBox').value.trim() || 'Unassigned';
+
+    const existing = components.find(c => c.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      const newQty = existing.qty + qty;
+      const newBox = box !== 'Unassigned' ? box : existing.box;
+      await sb.from('components').update({ qty: newQty, box: newBox }).eq('id', existing.id);
+    } else {
+      await sb.from('components').insert({ user_id: currentUser.id, name, category, qty, box });
+    }
+    e.target.reset();
+    await loadUserData();
+  }
+
+  async function changeQty(id, delta) {
+    const item = components.find(c => c.id === id);
+    if (!item) return;
+    const nextQty = Math.max(0, item.qty + delta);
+    await sb.from('components').update({ qty: nextQty }).eq('id', id);
+    await loadUserData();
+  }
+
+  async function deleteComponent(id) {
+    await sb.from('components').delete().eq('id', id);
+    await loadUserData();
+  }
+
+  function renderInventory() {
+    const query = (document.getElementById('searchInput')?.value || '').toLowerCase();
+    const cat = document.getElementById('filterCategory')?.value || 'ALL';
+    const tbody = document.getElementById('inventoryTableBody');
+
+    const filtered = components.filter(c => {
+      const matchesText = c.name.toLowerCase().includes(query) || (c.box || '').toLowerCase().includes(query);
+      const matchesCat = cat === 'ALL' || c.category === cat;
+      return matchesText && matchesCat;
+    });
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-msg">No components yet. Add your first part above.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map(c => `
+      <tr>
+        <td><strong>${escapeHtml(c.name)}</strong></td>
+        <td><span class="badge badge-cat">${escapeHtml(c.category)}</span></td>
+        <td>
+          <div class="qty-box">
+            <button class="qty-btn" onclick="changeQty('${c.id}', -1)">−</button>
+            <strong style="min-width:34px; text-align:center;">${c.qty} pcs</strong>
+            <button class="qty-btn" onclick="changeQty('${c.id}', 1)">+</button>
+          </div>
+        </td>
+        <td style="color:var(--muted);">${escapeHtml(c.box || 'Unassigned')}</td>
+        <td><button class="btn-danger" onclick="deleteComponent('${c.id}')">Delete</button></td>
+      </tr>
+    `).join('');
+  }
+
+  async function createProject(e) {
+    e.preventDefault();
+    const name = document.getElementById('projName').value.trim();
+    const note = document.getElementById('projNote').value.trim();
+    await sb.from('projects').insert({ user_id: currentUser.id, name, note, bom: [] });
+    e.target.reset();
+    await loadUserData();
+  }
+
+  async function addBomItem(e, projId) {
+    e.preventDefault();
+    const name = document.getElementById('bom_name_' + projId).value.trim();
+    const needed = parseInt(document.getElementById('bom_qty_' + projId).value, 10);
+    const proj = projects.find(p => p.id === projId);
+    if (!proj || !name || needed <= 0) return;
+
+    const updatedBom = [...proj.bom];
+    const existing = updatedBom.find(b => b.name.toLowerCase() === name.toLowerCase());
+    if (existing) existing.needed += needed;
+    else updatedBom.push({ name, needed });
+
+    await sb.from('projects').update({ bom: updatedBom }).eq('id', projId);
+    await loadUserData();
+  }
+
+  async function removeBomItem(projId, index) {
+    const proj = projects.find(p => p.id === projId);
+    if (!proj) return;
+    const updatedBom = proj.bom.filter((_, idx) => idx !== index);
+    await sb.from('projects').update({ bom: updatedBom }).eq('id', projId);
+    await loadUserData();
+  }
+
+  async function deleteProject(projId) {
+    await sb.from('projects').delete().eq('id', projId);
+    await loadUserData();
+  }
+
+  async function deductProjectStock(projId) {
+    const proj = projects.find(p => p.id === projId);
+    if (!proj) return;
+    for (const item of proj.bom) {
+      const inv = components.find(c => c.name.toLowerCase() === item.name.toLowerCase());
+      if (inv) {
+        await sb.from('components').update({ qty: Math.max(0, inv.qty - item.needed) }).eq('id', inv.id);
+      }
+    }
+    await loadUserData();
+  }
+
+  function renderProjects() {
+    const container = document.getElementById('projectsList');
+    if (!container) return;
+    if (projects.length === 0) {
+      container.innerHTML = `<div class="card empty-msg">No projects yet. Create one above to check availability.</div>`;
+      return;
+    }
+
+    const datalistOptions = components.map(c => `<option value="${escapeHtml(c.name)}">`).join('');
+
+    container.innerHTML = projects.map(proj => {
+      let allReady = proj.bom.length > 0;
+      const rowsHtml = proj.bom.length === 0
+        ? `<tr><td colspan="5" class="empty-msg">Add required components below.</td></tr>`
+        : proj.bom.map((item, idx) => {
+            const match = components.find(c => c.name.toLowerCase() === item.name.toLowerCase());
+            const available = match ? match.qty : 0;
+            const location = match ? match.box : '—';
+            let statusHtml = '';
+            if (available >= item.needed) {
+              statusHtml = `<span class="badge badge-ok">Available (${available} in stock)</span>`;
+            } else if (available > 0) {
+              allReady = false;
+              statusHtml = `<span class="badge badge-low">Short by ${item.needed - available} (Have ${available})</span>`;
+            } else {
+              allReady = false;
+              statusHtml = `<span class="badge badge-missing">Not Available (Buy ${item.needed})</span>`;
+            }
+            return `
+              <tr>
+                <td><strong>${escapeHtml(item.name)}</strong></td>
+                <td>${item.needed} pcs</td>
+                <td>${statusHtml}</td>
+                <td style="color:var(--muted);">${escapeHtml(location)}</td>
+                <td><button class="btn-danger" onclick="removeBomItem('${proj.id}', ${idx})">Remove</button></td>
+              </tr>
+            `;
+          }).join('');
+
+      return `
+        <div class="project-card">
+          <div class="project-header">
+            <div class="project-title">
+              <h3>${escapeHtml(proj.name)}</h3>
+              <span>${proj.note ? escapeHtml(proj.note) + ' • ' : ''}${allReady ? 'Ready to build' : 'Missing or low stock'}</span>
+            </div>
+            <div style="display:flex; gap:8px;">
+              ${proj.bom.length > 0 ? `<button class="btn btn-secondary btn-sm" onclick="deductProjectStock('${proj.id}')">Mark Built (Deduct Stock)</button>` : ''}
+              <button class="btn-danger" onclick="deleteProject('${proj.id}')">Delete Project</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Required Component</th>
+                  <th>Needed</th>
+                  <th>Inventory Status</th>
+                  <th>Where to Find</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+          <form class="bom-add-row" onsubmit="addBomItem(event, '${proj.id}')">
+            <input list="compSuggestions_${proj.id}" id="bom_name_${proj.id}" placeholder="Type or pick component" required />
+            <datalist id="compSuggestions_${proj.id}">${datalistOptions}</datalist>
+            <input type="number" id="bom_qty_${proj.id}" min="1" placeholder="Qty needed" required />
+            <button type="submit" class="btn btn-sm">+ Add to Project</button>
+          </form>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, m => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[m]));
+  }
+
+  sb.auth.getSession().then(({ data }) => handleSession(data.session));
+</script>
+</body>
+</html>

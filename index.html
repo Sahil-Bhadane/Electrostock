@@ -281,13 +281,19 @@
     document.getElementById('authStatus').textContent = msg;
   }
 
-  async function signUpUser() {
-    const email = document.getElementById('authEmail').value.trim();
-    const password = document.getElementById('authPassword').value;
-    setAuthStatus('Creating account...');
-    const { error } = await sb.auth.signUp({ email, password });
-    setAuthStatus(error ? error.message : 'Account created! Check your email if confirmation is enabled, then sign in.');
-  }
+ async function signUpUser() {
+  const email = document.getElementById('authEmail').value.trim();
+  const password = document.getElementById('authPassword').value;
+  setAuthStatus('Creating account...');
+  const { error } = await sb.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: 'https://sahil-bhadane.github.io/Electrostock/'
+    }
+  });
+  setAuthStatus(error ? error.message : 'Account created! Check your email if confirmation is enabled, then sign in.');
+}
 
   async function signInUser() {
     const email = document.getElementById('authEmail').value.trim();

@@ -942,6 +942,12 @@
       renderInventory();
       renderProjects();
       renderLowStock();
+      localStorage.setItem('electrostock_offline_data', JSON.stringify({
+        email: currentUser?.email || '',
+        uid: currentUser?.id || '',
+        components,
+        projects
+      }));
     }
 
     function renderStats() {
@@ -1205,7 +1211,34 @@
     // STARTUP
     initCategories();
     applyTheme(localStorage.getItem('electrostock_theme') || 'dark');
-    sb.auth.getSession().then(({ data }) => handleSession(data.session));
+    function loadOfflineSnapshot() {
+      const saved = JSON.parse(localStorage.getItem('electrostock_offline_data') || 'null');
+      if (!saved) return false;
+      components = saved.components || [];
+      projects = saved.projects || [];
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('appShell').style.display = 'block';
+      document.getElementById('profileEmail').textContent = (saved.email || 'Lab User') + ' (Offline Mode)';
+      document.getElementById('profileUid').textContent = saved.uid || 'Offline Cache';
+      document.getElementById('lowStockSelect').value = String(lowStockLimit);
+      renderStats();
+      renderInventory();
+      renderProjects();
+      renderLowStock();
+      return true;
+    }
+
+    sb.auth.getSession()
+      .then(({ data }) => {
+        if (data.session) {
+          handleSession(data.session);
+        } else if (!navigator.onLine) {
+          loadOfflineSnapshot();
+        }
+      })
+      .catch(() => {
+        loadOfflineSnapshot();
+      });
   </script>
   <script>
     if ('serviceWorker' in navigator) {
